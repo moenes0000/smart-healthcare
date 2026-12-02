@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: dossier-soap-service
+  main:
+    # Pas de serveur web Spring : le serveur SOAP est publie par JAX-WS (Endpoint.publish)
+    web-application-type: none
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dossier_db}
+    username: ${DB_USER:healthcare}
+    password: ${DB_PASSWORD:healthcare}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+soap:
+  # Adresse de publication du service SOAP. Le WSDL est disponible a <url>?wsdl
+  url: ${SOAP_URL:http://0.0.0.0:8081/ws/dossier}

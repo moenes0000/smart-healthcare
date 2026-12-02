@@ -1,0 +1,14 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: suivi-posthospitalisation-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/suivi_db}
+    username: ${DB_USER:healthcare}
+    password: ${DB_PASSWORD:healthcare}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

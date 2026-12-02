@@ -1,0 +1,65 @@
+// =====================================================================
+//  Service de Telemetrie medicale & Alerte urgence temps reel (gRPC)
+// =====================================================================
+syntax = "proto3";
+
+package telemetrie;
+
+service TelemetrieService {
+  // Streaming bidirectionnel : le capteur envoie ses mesures en continu,
+  // le serveur repond a chaque mesure (accuse + eventuelle alerte).
+  rpc EnvoyerMesures (stream Mesure) returns (stream Accuse);
+
+  // Streaming serveur : la centrale de surveillance recoit les alertes en temps reel.
+  rpc SurveillerAlertes (DemandeSurveillance) returns (stream Alerte);
+
+  // Appel simple : dernieres mesures d'un patient.
+  rpc DernieresMesures (DemandeMesures) returns (ListeMesures);
+}
+
+message Mesure {
+  string patient_id = 1;
+  string capteur_id = 2;
+  int64 timestamp = 3;                 // epoch en millisecondes
+  double frequence_cardiaque = 4;      // bpm
+  double spo2 = 5;                     // %
+  double tension_systolique = 6;       // mmHg
+  double tension_diastolique = 7;      // mmHg
+  double temperature = 8;              // degres C
+  double frequence_respiratoire = 9;   // cycles / min
+  bool chute_detectee = 10;
+}
+
+message Accuse {
+  string patient_id = 1;
+  bool recue = 2;
+  string statut_fiabilite = 3;         // VALIDE, SUSPECTE, INVALIDE, NON_VERIFIEE
+  bool alerte = 4;
+  string niveau = 5;                   // NORMAL, MODERE, ELEVE, CRITIQUE
+  int32 score_news2 = 6;
+  string message = 7;
+}
+
+message Alerte {
+  string id = 1;
+  string patient_id = 2;
+  string type = 3;
+  string niveau = 4;
+  string message = 5;
+  double valeur = 6;
+  int32 score_news2 = 7;
+  int64 timestamp = 8;
+}
+
+message DemandeSurveillance {
+  string patient_id = 1;               // vide = tous les patients
+}
+
+message DemandeMesures {
+  string patient_id = 1;
+  int32 limite = 2;
+}
+
+message ListeMesures {
+  repeated Mesure mesures = 1;
+}

@@ -1,0 +1,12 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:dos="http://smarthealth.tn/dossier">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:comparerGaranties>
+      <identifiantPatient>P001</identifiantPatient>
+      <lettreCle1>CS</lettreCle1>
+      <coefficient1>1</coefficient1>
+      <lettreCle2>K</lettreCle2>
+      <coefficient2>20</coefficient2>
+    </dos:comparerGaranties>
+  </soapenv:Body>
+</soapenv:Envelope>

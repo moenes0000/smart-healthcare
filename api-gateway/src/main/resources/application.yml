@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+jwt:
+  # Cle HMAC (au moins 32 caracteres). A changer en production.
+  secret: ${JWT_SECRET:smart-healthcare-cle-secrete-de-demo-2026-ginf}
+  expiration-minutes: 240
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            exposedHeaders: "*"
+      routes:
+        # ---- 4 services obligatoires
+        - id: dossier-soap
+          uri: ${SOAP_URL:http://localhost:8081}
+          predicates:
+            - Path=/ws/**
+        - id: portail-rest
+          uri: ${PORTAIL_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/portail/**
+        - id: dashboard-graphql
+          uri: ${DASHBOARD_URL:http://localhost:8083}
+          predicates:
+            - Path=/graphql
+        - id: telemetrie
+          uri: ${TELEMETRIE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/telemetrie/**
+        # ---- orchestrateur
+        - id: orchestrateur
+          uri: ${ORCHESTRATEUR_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/workflows/**
+        # ---- services supplementaires
+        - id: fiabilite
+          uri: ${FIABILITE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/fiabilite/**
+        - id: visites
+          uri: ${VISITES_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/visites/**
+        - id: suivi
+          uri: ${SUIVI_URL:http://localhost:8088}
+          predicates:
+            - Path=/api/suivi/**
+        - id: anomalies
+          uri: ${ANOMALIES_URL:http://localhost:8089}
+          predicates:
+            - Path=/api/anomalies/**

@@ -1,0 +1,11 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:dos="http://smarthealth.tn/dossier">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:emettreFeuilleDeSoins>
+      <identifiantPatient>P001</identifiantPatient>
+      <lettreCle>K</lettreCle>
+      <coefficient>20</coefficient>
+      <medecin>Dr. Karray</medecin>
+    </dos:emettreFeuilleDeSoins>
+  </soapenv:Body>
+</soapenv:Envelope>

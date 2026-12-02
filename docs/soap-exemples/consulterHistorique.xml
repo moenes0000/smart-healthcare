@@ -1,0 +1,8 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:dos="http://smarthealth.tn/dossier">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <dos:consulterHistorique>
+      <identifiantPatient>P001</identifiantPatient>
+    </dos:consulterHistorique>
+  </soapenv:Body>
+</soapenv:Envelope>

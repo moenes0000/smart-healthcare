@@ -1,0 +1,150 @@
+# =====================================================================
+#  Smart Healthcare - lancement de toute la plateforme
+#     docker compose up --build
+# =====================================================================
+
+x-db: &db
+  DB_USER: healthcare
+  DB_PASSWORD: healthcare
+
+x-java-depend: &java-depend
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: on-failure
+
+services:
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: healthcare
+      POSTGRES_PASSWORD: healthcare
+      POSTGRES_DB: healthcare
+    ports: ["5432:5432"]
+    volumes:
+      - ./infra/init-databases.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthcare"]
+      interval: 5s
+      retries: 20
+
+  # ------------------------------------------------ 4 services obligatoires
+  dossier-soap-service:
+    build: ./dossier-soap-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/dossier_db
+    ports: ["8081:8081"]
+
+  portail-rest-service:
+    build: ./portail-rest-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/portail_db
+    ports: ["8082:8082"]
+
+  dashboard-graphql-service:
+    build: ./dashboard-graphql-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/dashboard_db
+      PORTAIL_URL: http://portail-rest-service:8082
+      TELEMETRIE_URL: http://telemetrie-grpc-service:8084
+    ports: ["8083:8083"]
+
+  telemetrie-grpc-service:
+    build: ./telemetrie-grpc-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgresql+psycopg2://healthcare:healthcare@postgres:5432/telemetrie_db
+      FIABILITE_URL: http://fiabilite-service:8086
+      ORCHESTRATEUR_URL: http://orchestrateur-service:8085
+      ANOMALIES_URL: http://anomalies-service:8089
+      PYTHONUNBUFFERED: "1"
+    ports: ["50051:50051", "8084:8084"]
+
+  # ------------------------------------------------ orchestrateur
+  orchestrateur-service:
+    build: ./orchestrateur-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/orchestrateur_db
+      SOAP_URL: http://dossier-soap-service:8081/ws/dossier
+      PORTAIL_URL: http://portail-rest-service:8082
+      DASHBOARD_URL: http://dashboard-graphql-service:8083
+      VISITES_URL: http://visites-service:8087
+      SUIVI_URL: http://suivi-posthospitalisation-service:8088
+    ports: ["8085:8085"]
+
+  # ------------------------------------------------ services supplementaires
+  fiabilite-service:
+    build: ./fiabilite-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgresql+psycopg2://healthcare:healthcare@postgres:5432/fiabilite_db
+    ports: ["8086:8086"]
+
+  visites-service:
+    build: ./visites-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/visites_db
+    ports: ["8087:8087"]
+
+  suivi-posthospitalisation-service:
+    build: ./suivi-posthospitalisation-service
+    <<: *java-depend
+    environment:
+      <<: *db
+      DB_URL: jdbc:postgresql://postgres:5432/suivi_db
+    ports: ["8088:8088"]
+
+  anomalies-service:
+    build: ./anomalies-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgresql+psycopg2://healthcare:healthcare@postgres:5432/anomalies_db
+    ports: ["8089:8089"]
+
+  # ------------------------------------------------ point d'entree unique
+  api-gateway:
+    build: ./api-gateway
+    restart: on-failure
+    environment:
+      SOAP_URL: http://dossier-soap-service:8081
+      PORTAIL_URL: http://portail-rest-service:8082
+      DASHBOARD_URL: http://dashboard-graphql-service:8083
+      TELEMETRIE_URL: http://telemetrie-grpc-service:8084
+      ORCHESTRATEUR_URL: http://orchestrateur-service:8085
+      FIABILITE_URL: http://fiabilite-service:8086
+      VISITES_URL: http://visites-service:8087
+      SUIVI_URL: http://suivi-posthospitalisation-service:8088
+      ANOMALIES_URL: http://anomalies-service:8089
+    ports: ["8080:8080"]
+
+  client-web:
+    build:
+      context: ./client-web
+      args:
+        VITE_GATEWAY_URL: http://localhost:8080
+    depends_on: [api-gateway]
+    ports: ["3000:80"]
+
+volumes:
+  pgdata:

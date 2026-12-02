@@ -1,0 +1,22 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: orchestrateur-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orchestrateur_db}
+    username: ${DB_USER:healthcare}
+    password: ${DB_PASSWORD:healthcare}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+# Adresses internes des services appeles par le workflow (appels directs, sans passer par la Gateway)
+services:
+  soap-url: ${SOAP_URL:http://localhost:8081/ws/dossier}
+  portail-url: ${PORTAIL_URL:http://localhost:8082}
+  dashboard-url: ${DASHBOARD_URL:http://localhost:8083}
+  visites-url: ${VISITES_URL:http://localhost:8087}
+  suivi-url: ${SUIVI_URL:http://localhost:8088}

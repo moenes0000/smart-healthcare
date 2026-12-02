@@ -1,0 +1,24 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: dashboard-graphql-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dashboard_db}
+    username: ${DB_USER:healthcare}
+    password: ${DB_PASSWORD:healthcare}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  graphql:
+    graphiql:
+      enabled: true          # interface de test : http://localhost:8083/graphiql
+    schema:
+      printer:
+        enabled: true        # SDL visible sur http://localhost:8083/graphql/schema
+
+services:
+  portail-url: ${PORTAIL_URL:http://localhost:8082}
+  telemetrie-url: ${TELEMETRIE_URL:http://localhost:8084}

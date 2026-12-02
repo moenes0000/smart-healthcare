@@ -1,0 +1,129 @@
+# =====================================================================
+#  Tableau de bord medical - schema GraphQL (SDL)
+#  Le medecin choisit exactement les champs dont il a besoin :
+#  les champs "lourds" (mesures, alertes, traitements...) ne sont
+#  recuperes aupres des autres services QUE s'ils sont demandes.
+# =====================================================================
+
+type Query {
+    "Liste des patients avec filtrage dynamique"
+    patients(service: String, pathologie: String, niveauRisque: String): [Patient!]!
+
+    "Dossier consolide d'un patient (profil + constantes + alertes + traitement)"
+    patient(id: ID!): Patient
+
+    "Fiches d'intervention d'urgence"
+    interventions(statut: String, patientId: ID): [Intervention!]!
+
+    "Historique des mesures d'un patient (agregation a la demande)"
+    historiqueSoins(patientId: ID!, limite: Int = 50): [Mesure!]!
+
+    "Indicateurs globaux"
+    statistiques: Statistiques!
+}
+
+type Mutation {
+    "Appelee par l'orchestrateur a la fin du workflow d'urgence"
+    creerIntervention(input: InterventionInput!): Intervention!
+
+    "Prise en charge / cloture d'une intervention par le medecin"
+    changerStatutIntervention(id: ID!, statut: String!): Intervention
+}
+
+type Patient {
+    id: ID!
+    nom: String
+    prenom: String
+    dateNaissance: String
+    telephone: String
+    adresse: String
+    serviceHospitalier: String
+    pathologie: String
+    niveauRisque: String
+    dernieresMesures(limite: Int = 5): [Mesure!]!
+    alertes(limite: Int = 10): [Alerte!]!
+    traitements: [Prescription!]!
+    rendezVous: [RendezVous!]!
+    interventions: [Intervention!]!
+}
+
+type Mesure {
+    patientId: String
+    capteurId: String
+    timestamp: String
+    frequenceCardiaque: Float
+    spo2: Float
+    tensionSystolique: Float
+    tensionDiastolique: Float
+    temperature: Float
+    frequenceRespiratoire: Float
+    chute: Boolean
+    statutFiabilite: String
+}
+
+type Alerte {
+    id: ID
+    patientId: String
+    type: String
+    niveau: String
+    message: String
+    valeur: Float
+    scoreNews2: Int
+    timestamp: String
+}
+
+type Prescription {
+    id: ID
+    medecin: String
+    date: String
+    medicament: String
+    posologie: String
+    dureeJours: Int
+    active: Boolean
+}
+
+type RendezVous {
+    id: ID
+    medecin: String
+    dateHeure: String
+    motif: String
+    statut: String
+    urgent: Boolean
+}
+
+type Intervention {
+    id: ID!
+    patientId: String!
+    patient: Patient
+    typeAlerte: String
+    niveau: String
+    message: String
+    actions: String
+    couverture: String
+    rendezVous: String
+    visite: String
+    suiviPostHospitalisation: String
+    statut: String
+    workflowId: String
+    dateCreation: String
+}
+
+input InterventionInput {
+    patientId: String!
+    typeAlerte: String
+    niveau: String
+    message: String
+    actions: String
+    couverture: String
+    rendezVous: String
+    visite: String
+    suiviPostHospitalisation: String
+    workflowId: String
+}
+
+type Statistiques {
+    totalPatients: Int
+    patientsRisqueEleve: Int
+    interventionsOuvertes: Int
+    interventionsTotal: Int
+}
