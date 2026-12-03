@@ -7,6 +7,7 @@ import Telemetrie from "./pages/Telemetrie";
 import Visites from "./pages/Visites";
 import Suivi from "./pages/Suivi";
 import Analyses from "./pages/Analyses";
+import Administration from "./pages/Administration";
 
 const ONGLETS = [
   { id: "portail", titre: "Portail & RDV", proto: "REST", roles: ["PATIENT", "MEDECIN", "INFIRMIER", "ADMIN"] },
@@ -16,6 +17,7 @@ const ONGLETS = [
   { id: "visites", titre: "Visites infirmieres", proto: "REST", roles: ["MEDECIN", "INFIRMIER", "ADMIN"] },
   { id: "suivi", titre: "Post-hospitalisation", proto: "REST", roles: ["MEDECIN", "INFIRMIER", "ADMIN"] },
   { id: "analyses", titre: "Fiabilite & anomalies", proto: "Python", roles: ["MEDECIN", "INFIRMIER", "ADMIN"] },
+  { id: "admin", titre: "Administration", proto: "REST", roles: ["MEDECIN", "ADMIN"] },
 ];
 
 export default function App() {
@@ -51,6 +53,7 @@ export default function App() {
         {actif === "visites" && <Visites />}
         {actif === "suivi" && <Suivi />}
         {actif === "analyses" && <Analyses />}
+        {actif === "admin" && <Administration />}
       </main>
     </div>
   );

@@ -43,6 +43,17 @@ public class VisiteController {
         return infirmiers.findAll();
     }
 
+    /** Ajouter un infirmier : body = {"nom":"Amine Bouazizi","zone":"Sousse"} */
+    @PostMapping("/infirmiers")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Infirmier ajouterInfirmier(@RequestBody Infirmier i) {
+        if (i.getNom() == null || i.getNom().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "nom obligatoire");
+        }
+        i.setActif(true);
+        return infirmiers.save(i);
+    }
+
     /** Planifier une visite. Si infirmierId est absent, affectation automatique. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

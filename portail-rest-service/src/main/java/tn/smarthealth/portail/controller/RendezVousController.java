@@ -31,6 +31,20 @@ public class RendezVousController {
         return creneaux.findByDisponibleTrueAndDebutAfterOrderByDebutAsc(LocalDateTime.now());
     }
 
+    /**
+     * Un medecin publie un nouveau creneau de consultation.
+     * body = {"medecin":"Dr. Haddad","specialite":"Pneumologie","debut":"2026-12-10T10:00:00"}
+     */
+    @PostMapping("/creneaux")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Creneau creerCreneau(@RequestBody Creneau c) {
+        if (c.getMedecin() == null || c.getMedecin().isBlank() || c.getDebut() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "medecin et debut sont obligatoires");
+        }
+        c.setDisponible(true);
+        return creneaux.save(c);
+    }
+
     @GetMapping("/rendez-vous")
     public List<RendezVous> lister(@RequestParam(required = false) String patientId) {
         return patientId == null ? rendezVous.findAll() : rendezVous.findByPatientIdOrderByDateHeureDesc(patientId);
