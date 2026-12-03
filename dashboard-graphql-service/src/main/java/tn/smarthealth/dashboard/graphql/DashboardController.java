@@ -135,7 +135,7 @@ public class DashboardController {
     }
 
     private static String id(PatientDto patient) {
-        return String.valueOf(patient.get("id"));
+        return patient.id();
     }
 
     private static String texte(Map<String, Object> m, String cle) {
@@ -143,3 +143,4 @@ public class DashboardController {
         return v == null ? null : v.toString();
     }
 }
+
