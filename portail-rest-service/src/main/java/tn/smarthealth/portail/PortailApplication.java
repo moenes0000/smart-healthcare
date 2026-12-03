@@ -29,30 +29,51 @@ public class PortailApplication {
             if (patients.count() > 0) {
                 return;
             }
-            patients.save(new Patient("P001", "Ben Salah", "Ahmed", LocalDate.of(1958, 3, 12), "+216 20 111 222",
-                    "ahmed.bensalah@mail.tn", "Ariana", "Cardiologie", "Insuffisance cardiaque", "ELEVE"));
-            patients.save(new Patient("P002", "Trabelsi", "Fatma", LocalDate.of(1972, 7, 25), "+216 22 333 444",
-                    "fatma.trabelsi@mail.tn", "Sfax", "Endocrinologie", "Diabete type 2", "MOYEN"));
-            patients.save(new Patient("P003", "Jaziri", "Mohamed", LocalDate.of(1990, 11, 2), "+216 98 555 666",
-                    "mohamed.jaziri@mail.tn", "Tunis", "Pneumologie", "Asthme", "FAIBLE"));
+            patients.save(new Patient("P001", "Gharsalli", "Mounir", LocalDate.of(1957, 4, 18), "+216 21 437 908",
+                    "m.gharsalli@mail.tn", "Bizerte", "Cardiologie", "Insuffisance cardiaque", "ELEVE"));
+            patients.save(new Patient("P002", "Ben Amor", "Samia", LocalDate.of(1969, 9, 3), "+216 52 316 774",
+                    "samia.benamor@mail.tn", "Sfax", "Endocrinologie", "Diabète de type 2", "MOYEN"));
+            patients.save(new Patient("P003", "Khelifi", "Yassine", LocalDate.of(1994, 1, 27), "+216 98 702 153",
+                    "y.khelifi@mail.tn", "Sousse", "Pneumologie", "Asthme", "FAIBLE"));
+            patients.save(new Patient("P004", "Ouertani", "Habiba", LocalDate.of(1949, 12, 11), "+216 23 845 019",
+                    "habiba.ouertani@mail.tn", "Nabeul", "Cardiologie", "Hypertension artérielle", "MOYEN"));
+            patients.save(new Patient("P005", "Dridi", "Anis", LocalDate.of(1981, 6, 22), "+216 55 190 462",
+                    "anis.dridi@mail.tn", "Tunis", "Neurologie", "Épilepsie", "FAIBLE"));
 
-            LocalDateTime demain = LocalDate.now().plusDays(1).atTime(9, 0);
+            // Créneaux des 5 prochains jours pour trois médecins
+            LocalDateTime demain = LocalDate.now().plusDays(1).atStartOfDay();
             for (int jour = 0; jour < 5; jour++) {
-                for (int h = 0; h < 4; h++) {
-                    creneaux.save(new Creneau("Dr. Karray", "Cardiologie", demain.plusDays(jour).plusHours(h)));
-                    creneaux.save(new Creneau("Dr. Mansouri", "Medecine generale",
-                            demain.plusDays(jour).plusHours(h).plusMinutes(30)));
+                LocalDateTime j = demain.plusDays(jour);
+                for (int h : new int[]{9, 10, 11}) {
+                    creneaux.save(new Creneau("Dr Nadia Chebbi", "Cardiologie", j.withHour(h)));
+                }
+                for (int h : new int[]{9, 10, 14, 15}) {
+                    creneaux.save(new Creneau("Dr Walid Zouari", "Médecine générale", j.withHour(h).withMinute(30)));
+                }
+                for (int h : new int[]{14, 16}) {
+                    creneaux.save(new Creneau("Dr Leila Ferchichi", "Pneumologie", j.withHour(h)));
                 }
             }
 
-            prescriptions.save(new Prescription("P001", "Dr. Karray", LocalDate.now().minusDays(10),
-                    "Bisoprolol 5 mg", "1 comprime le matin", 90));
-            prescriptions.save(new Prescription("P001", "Dr. Karray", LocalDate.now().minusDays(10),
-                    "Aspirine 100 mg", "1 comprime par jour", 90));
-            prescriptions.save(new Prescription("P002", "Dr. Mansouri", LocalDate.now().minusDays(5),
-                    "Metformine 850 mg", "2 fois par jour", 60));
-            prescriptions.save(new Prescription("P003", "Dr. Mansouri", LocalDate.now().minusDays(20),
-                    "Salbutamol inhalateur", "En cas de crise", 30));
+            LocalDate ilYaTroisSemaines = LocalDate.now().minusDays(21);
+            prescriptions.save(new Prescription("P001", "Dr Nadia Chebbi", LocalDate.now().minusDays(3),
+                    "Bisoprolol 5 mg", "1 comprimé le matin", 90));
+            prescriptions.save(new Prescription("P001", "Dr Nadia Chebbi", LocalDate.now().minusDays(3),
+                    "Furosémide 40 mg", "1 comprimé le matin", 30));
+            prescriptions.save(new Prescription("P001", "Dr Nadia Chebbi", LocalDate.now().minusDays(3),
+                    "Ramipril 5 mg", "1 comprimé le soir", 90));
+            prescriptions.save(new Prescription("P002", "Dr Walid Zouari", ilYaTroisSemaines,
+                    "Metformine 850 mg", "1 comprimé matin et soir, pendant le repas", 90));
+            prescriptions.save(new Prescription("P002", "Dr Walid Zouari", ilYaTroisSemaines,
+                    "Gliclazide 30 mg", "1 comprimé le matin", 90));
+            prescriptions.save(new Prescription("P003", "Dr Leila Ferchichi", LocalDate.now().minusDays(40),
+                    "Salbutamol 100 µg", "2 bouffées en cas de gêne respiratoire", 60));
+            prescriptions.save(new Prescription("P003", "Dr Leila Ferchichi", LocalDate.now().minusDays(40),
+                    "Budésonide / formotérol", "1 inhalation matin et soir", 90));
+            prescriptions.save(new Prescription("P004", "Dr Nadia Chebbi", LocalDate.now().minusDays(15),
+                    "Amlodipine 5 mg", "1 comprimé le matin", 90));
+            prescriptions.save(new Prescription("P005", "Dr Walid Zouari", LocalDate.now().minusDays(60),
+                    "Lévétiracétam 500 mg", "1 comprimé matin et soir", 180));
         };
     }
 }

@@ -5,7 +5,7 @@
       <identifiantPatient>P001</identifiantPatient>
       <lettreCle>K</lettreCle>
       <coefficient>20</coefficient>
-      <medecin>Dr. Karray</medecin>
+      <medecin>Dr Nadia Chebbi</medecin>
     </dos:emettreFeuilleDeSoins>
   </soapenv:Body>
 </soapenv:Envelope>

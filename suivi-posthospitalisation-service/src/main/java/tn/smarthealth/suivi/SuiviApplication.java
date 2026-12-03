@@ -24,12 +24,12 @@ public class SuiviApplication {
             if (plans.count() == 0) {
                 PlanSuivi p = new PlanSuivi();
                 p.setPatientId("P001");
-                p.setMotifHospitalisation("Decompensation cardiaque");
+                p.setMotifHospitalisation("Décompensation cardiaque");
                 p.setDateSortie(LocalDate.now().minusDays(3));
                 p.setDureeJours(30);
                 p.setFcMax(110);
                 p.setSpo2Min(93);
-                p.setConsignes("Pesee quotidienne, regime sans sel, mesure tension matin et soir");
+                p.setConsignes("Pesée chaque matin, régime pauvre en sel, prise de tension matin et soir");
                 service.creer(p);
             }
         };

@@ -58,6 +58,9 @@ BORNES = {
 }
 # Variation maximale credible entre deux mesures successives (sinon : SUSPECTE)
 VARIATION_MAX = {"frequence_cardiaque": 40, "spo2": 8, "tension_systolique": 50, "temperature": 2}
+NOMS = {"frequence_cardiaque": "du pouls", "spo2": "de l'oxygene", "tension_systolique": "de la tension",
+        "tension_diastolique": "de la tension", "temperature": "de la temperature",
+        "frequence_respiratoire": "de la respiration"}
 
 
 class Mesure(BaseModel):
@@ -84,7 +87,7 @@ def valider(m: Mesure):
     else:
         for champ, (mini, maxi) in BORNES.items():
             if not mini <= valeurs[champ] <= maxi:
-                raisons.append(f"{champ} = {valeurs[champ]} hors limites physiologiques [{mini}-{maxi}]")
+                raisons.append(f"valeur impossible {NOMS[champ]} ({valeurs[champ]:.0f})")
         if m.tension_systolique <= m.tension_diastolique:
             raisons.append("tension systolique <= diastolique")
     statut = "INVALIDE" if raisons else "VALIDE"
@@ -100,7 +103,7 @@ def valider(m: Mesure):
             for champ, maxi in VARIATION_MAX.items():
                 delta = abs(valeurs[champ] - precedente[champ])
                 if delta > maxi:
-                    raisons.append(f"variation brutale de {champ} ({precedente[champ]:.0f} -> {valeurs[champ]:.0f})")
+                    raisons.append(f"variation brutale {NOMS[champ]} ({precedente[champ]:.0f} -> {valeurs[champ]:.0f})")
         if raisons:
             statut = "SUSPECTE"
         # la mesure devient la reference : si la suivante confirme la valeur, elle sera VALIDE

@@ -18,9 +18,10 @@ public class VisitesApplication {
     CommandLineRunner donneesDemo(InfirmierRepository infirmiers) {
         return args -> {
             if (infirmiers.count() == 0) {
-                infirmiers.save(new Infirmier("Salma Gharbi", "Ariana"));
-                infirmiers.save(new Infirmier("Youssef Hammami", "Tunis"));
-                infirmiers.save(new Infirmier("Ines Chaabane", "Sfax"));
+                infirmiers.save(new Infirmier("Rim Saidi", "Bizerte"));
+                infirmiers.save(new Infirmier("Karim Jlassi", "Sfax"));
+                infirmiers.save(new Infirmier("Olfa Baccouche", "Sousse"));
+                infirmiers.save(new Infirmier("Mehdi Arfaoui", "Tunis"));
             }
         };
     }

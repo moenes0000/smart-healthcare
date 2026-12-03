@@ -77,9 +77,16 @@ Arrêter : `docker compose down` — tout effacer (bases comprises) : `docker co
 
 | Patient | Nom | Particularité |
 |---|---|---|
-| **P001** | Ahmed Ben Salah | Cardiologie, risque ÉLEVÉ, **en suivi post-hospitalisation** (toute alerte devient CRITIQUE) |
-| **P002** | Fatma Trabelsi | Diabète, **APCI** → remboursement 100 % |
-| **P003** | Mohamed Jaziri | Asthme, **affiliation CNAM inactive** → non couvert |
+| **P001** | Mounir Gharsalli | Cardiologie, risque ÉLEVÉ, **en suivi post-hospitalisation** (toute alerte devient CRITIQUE) |
+| **P002** | Samia Ben Amor | Diabète, **APCI** → remboursement 100 % |
+| **P003** | Yassine Khelifi | Asthme, **affiliation CNAM inactive** → non couvert |
+| **P004** | Habiba Ouertani | Hypertension, couverte à 80 % |
+| **P005** | Anis Dridi | Épilepsie, **APCI** → remboursement 100 % |
+
+Médecins : Dr Nadia Chebbi (cardiologie), Dr Walid Zouari (médecine générale), Dr Leila Ferchichi (pneumologie).
+Infirmiers : Rim Saidi, Karim Jlassi, Olfa Baccouche, Mehdi Arfaoui.
+
+Ces données sont insérées au **premier** démarrage. Pour les recréer : `docker compose down -v` puis `docker compose up -d`.
 
 ## 5. Étapes de test (à suivre dans l'ordre)
 

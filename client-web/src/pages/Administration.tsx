@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { rest } from "../api";
 import { Carte, Erreur, Tableau } from "../composants";
 
-/** Administration : ajouter des patients, des creneaux de medecins et des infirmiers. */
+const SERVICES = ["Cardiologie", "Endocrinologie", "Pneumologie", "Neurologie", "Médecine générale"];
+
+/** Administration : ajouter des patients, des créneaux de médecins et des infirmiers. */
 export default function Administration() {
   const [patients, setPatients] = useState<any[]>([]);
   const [creneaux, setCreneaux] = useState<any[]>([]);
@@ -11,10 +13,10 @@ export default function Administration() {
   const [info, setInfo] = useState<string | null>(null);
 
   const [patient, setPatient] = useState({
-    nom: "", prenom: "", dateNaissance: "1980-01-01", telephone: "", email: "", adresse: "",
+    prenom: "", nom: "", dateNaissance: "1980-01-01", telephone: "", email: "", adresse: "",
     serviceHospitalier: "Cardiologie", pathologie: "", niveauRisque: "FAIBLE",
   });
-  const [creneau, setCreneau] = useState({ medecin: "Dr. ", specialite: "Medecine generale", debut: "" });
+  const [creneau, setCreneau] = useState({ medecin: "Dr ", specialite: "Médecine générale", debut: "" });
   const [infirmier, setInfirmier] = useState({ nom: "", zone: "" });
 
   async function charger() {
@@ -29,15 +31,15 @@ export default function Administration() {
   async function envoyer(chemin: string, corps: object, message: string) {
     try {
       setErreur(null);
-      const r = await rest(chemin, "POST", corps);
-      setInfo(`${message}${r?.id ? ` (id : ${r.id})` : ""}`);
+      await rest(chemin, "POST", corps);
+      setInfo(message);
       charger();
     } catch (e: any) { setErreur(e.message); }
   }
 
-  function champ(objet: any, setObjet: (o: any) => void, cle: string, type = "text") {
+  function champ(objet: any, setObjet: (o: any) => void, cle: string, titre: string, type = "text") {
     return (
-      <label key={cle}>{cle}
+      <label key={cle}>{titre}
         <input type={type} value={objet[cle]} onChange={(e) => setObjet({ ...objet, [cle]: e.target.value })} />
       </label>
     );
@@ -50,46 +52,58 @@ export default function Administration() {
 
       <Carte titre="Nouveau patient" protocole="POST /api/portail/patients">
         <div className="formulaire">
-          {["nom", "prenom", "telephone", "email", "adresse", "pathologie"].map((c) => champ(patient, setPatient, c))}
-          {champ(patient, setPatient, "dateNaissance", "date")}
-          <label>serviceHospitalier
+          {champ(patient, setPatient, "prenom", "Prénom")}
+          {champ(patient, setPatient, "nom", "Nom")}
+          {champ(patient, setPatient, "dateNaissance", "Date de naissance", "date")}
+          {champ(patient, setPatient, "telephone", "Téléphone")}
+          {champ(patient, setPatient, "email", "E-mail")}
+          {champ(patient, setPatient, "adresse", "Ville")}
+          <label>Service
             <select value={patient.serviceHospitalier} onChange={(e) => setPatient({ ...patient, serviceHospitalier: e.target.value })}>
-              {["Cardiologie", "Pneumologie", "Endocrinologie", "Neurologie", "Medecine generale"].map((s) => <option key={s}>{s}</option>)}
+              {SERVICES.map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
-          <label>niveauRisque
+          {champ(patient, setPatient, "pathologie", "Pathologie")}
+          <label>Niveau de risque
             <select value={patient.niveauRisque} onChange={(e) => setPatient({ ...patient, niveauRisque: e.target.value })}>
-              <option>FAIBLE</option><option>MOYEN</option><option>ELEVE</option>
+              <option value="FAIBLE">Faible</option><option value="MOYEN">Moyen</option><option value="ELEVE">Élevé</option>
             </select>
           </label>
-          <button onClick={() => envoyer("/api/portail/patients", patient, "Patient ajouté")}>Ajouter le patient</button>
-        </div>
-        <p className="aide">L'identifiant (P004, P005...) est généré automatiquement. Le dossier CNAM (SOAP) reste limité aux 3 patients de démonstration.</p>
-        <Tableau lignes={patients} colonnes={[["id", "Id"], ["prenom", "Prénom"], ["nom", "Nom"], ["serviceHospitalier", "Service"], ["niveauRisque", "Risque"]]} />
-      </Carte>
-
-      <Carte titre="Nouveau créneau de médecin" protocole="POST /api/portail/creneaux">
-        <div className="formulaire">
-          {champ(creneau, setCreneau, "medecin")}
-          {champ(creneau, setCreneau, "specialite")}
-          {champ(creneau, setCreneau, "debut", "datetime-local")}
-          <button onClick={() => envoyer("/api/portail/creneaux",
-            { ...creneau, debut: creneau.debut.length === 16 ? creneau.debut + ":00" : creneau.debut }, "Créneau ajouté")}>
-            Ajouter le créneau
+          <button className="principal" onClick={() => envoyer("/api/portail/patients", patient, `${patient.prenom} ${patient.nom} a été ajouté(e).`)}>
+            Ajouter le patient
           </button>
         </div>
-        <p className="aide">Un nouveau médecin apparaît dès qu'il a un créneau. La date doit être dans le futur pour être visible et réservable.</p>
-        <Tableau lignes={creneaux} colonnes={[["debut", "Date"], ["medecin", "Médecin"], ["specialite", "Spécialité"]]} />
+        <Tableau lignes={patients} colonnes={[["id", "N°"], ["prenom", "Prénom"], ["nom", "Nom"], ["serviceHospitalier", "Service"], ["niveauRisque", "Risque"]]} />
       </Carte>
 
-      <Carte titre="Nouvel infirmier" protocole="POST /api/visites/infirmiers">
-        <div className="formulaire">
-          {champ(infirmier, setInfirmier, "nom")}
-          {champ(infirmier, setInfirmier, "zone")}
-          <button onClick={() => envoyer("/api/visites/infirmiers", infirmier, "Infirmier ajouté")}>Ajouter l'infirmier</button>
-        </div>
-        <Tableau lignes={infirmiers} colonnes={[["nom", "Nom"], ["zone", "Zone"], ["actif", "Actif"]]} />
-      </Carte>
+      <div className="deux">
+        <Carte titre="Ajouter une consultation au planning" protocole="POST /api/portail/creneaux">
+          <div className="formulaire">
+            {champ(creneau, setCreneau, "medecin", "Médecin")}
+            <label>Spécialité
+              <select value={creneau.specialite} onChange={(e) => setCreneau({ ...creneau, specialite: e.target.value })}>
+                {SERVICES.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            {champ(creneau, setCreneau, "debut", "Date et heure", "datetime-local")}
+            <button className="principal" onClick={() => envoyer("/api/portail/creneaux",
+              { ...creneau, debut: creneau.debut.length === 16 ? creneau.debut + ":00" : creneau.debut }, "Le créneau a été ajouté au planning.")}>
+              Ajouter
+            </button>
+          </div>
+          <p className="aide">Un nouveau médecin apparaît dans le planning dès qu'il a un créneau (date future).</p>
+          <Tableau lignes={creneaux} colonnes={[["debut", "Date"], ["medecin", "Médecin"], ["specialite", "Spécialité"]]} />
+        </Carte>
+
+        <Carte titre="Ajouter un infirmier" protocole="POST /api/visites/infirmiers">
+          <div className="formulaire">
+            {champ(infirmier, setInfirmier, "nom", "Nom complet")}
+            {champ(infirmier, setInfirmier, "zone", "Secteur")}
+            <button className="principal" onClick={() => envoyer("/api/visites/infirmiers", infirmier, `${infirmier.nom} a rejoint l'équipe.`)}>Ajouter</button>
+          </div>
+          <Tableau lignes={infirmiers} colonnes={[["nom", "Nom"], ["zone", "Secteur"], ["actif", "Disponible"]]} />
+        </Carte>
+      </div>
     </div>
   );
 }

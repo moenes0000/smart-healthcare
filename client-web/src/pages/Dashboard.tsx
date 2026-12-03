@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { graphql } from "../api";
-import { Badge, Carte, Erreur, Tableau } from "../composants";
+import { Badge, Carte, Erreur, Tableau, Technique } from "../composants";
 
 const REQ_PATIENTS = `query Patients($service: String, $pathologie: String, $niveauRisque: String) {
   patients(service: $service, pathologie: $pathologie, niveauRisque: $niveauRisque) {
@@ -26,7 +26,7 @@ const REQ_INTERVENTIONS = `{
   }
 }`;
 
-/** Service GraphQL : vue consolidee et sur-mesure pour les soignants. */
+/** Tableau de bord des soignants (service GraphQL). */
 export default function Dashboard() {
   const [filtres, setFiltres] = useState({ service: "", pathologie: "", niveauRisque: "" });
   const [patients, setPatients] = useState<any[]>([]);
@@ -69,54 +69,73 @@ export default function Dashboard() {
     return () => clearInterval(t);
   }, []);
 
+  const ouvertes = interventions.filter((i) => i.statut !== "CLOTUREE");
+
   return (
     <div className="grille">
       <Erreur message={erreur} />
       {stats && (
         <div className="stats">
-          <div><b>{stats.totalPatients}</b> patients</div>
-          <div><b>{stats.patientsRisqueEleve}</b> a risque eleve</div>
-          <div><b>{stats.interventionsOuvertes}</b> interventions ouvertes</div>
-          <div><b>{stats.interventionsTotal}</b> interventions au total</div>
+          <div><b>{stats.totalPatients}</b>patients suivis</div>
+          <div><b>{stats.patientsRisqueEleve}</b>à risque élevé</div>
+          <div className={stats.interventionsOuvertes > 0 ? "alerte" : ""}><b>{stats.interventionsOuvertes}</b>interventions en cours</div>
+          <div><b>{stats.interventionsTotal}</b>interventions au total</div>
         </div>
       )}
 
-      <Carte titre="Fiches d'intervention d'urgence (mise a jour toutes les 5 s)" protocole="GraphQL query interventions">
-        <Tableau lignes={interventions}
-          colonnes={[["dateCreation", "Date"], ["nomPatient", "Patient"], ["niveau", "Niveau"], ["message", "Alerte"], ["actions", "Actions"], ["couverture", "Couverture"], ["rendezVous", "RDV"], ["visite", "Visite"], ["statut", "Statut"]]}
+      <Carte titre="Interventions d'urgence" protocole="GraphQL · query interventions (actualisé toutes les 5 s)">
+        <Tableau lignes={ouvertes} vide="Aucune intervention en cours."
+          colonnes={[["dateCreation", "Reçue le"], ["nomPatient", "Patient"], ["niveau", "Gravité"], ["message", "Alerte"], ["actions", "Mesures prises"], ["couverture", "Assurance"], ["statut", "Statut"]]}
           actions={(i) => (
             <>
-              {i.statut === "NOUVELLE" && <button onClick={() => changerStatut(i.id, "EN_COURS")}>Prendre en charge</button>}
-              {i.statut !== "CLOTUREE" && <button onClick={() => changerStatut(i.id, "CLOTUREE")}>Cloturer</button>}
+              {i.statut === "NOUVELLE" && <button className="principal" onClick={() => changerStatut(i.id, "EN_COURS")}>Prendre en charge</button>}
+              <button className="discret" onClick={() => changerStatut(i.id, "CLOTUREE")}>Clôturer</button>
             </>
           )} />
       </Carte>
 
-      <Carte titre="Patients (filtrage dynamique)" protocole="GraphQL query patients(...)">
+      <Carte titre="Patients" protocole="GraphQL · query patients(service, pathologie, niveauRisque)">
         <div className="formulaire">
-          <label>Service <input value={filtres.service} onChange={(e) => setFiltres({ ...filtres, service: e.target.value })} placeholder="Cardiologie" /></label>
-          <label>Pathologie <input value={filtres.pathologie} onChange={(e) => setFiltres({ ...filtres, pathologie: e.target.value })} /></label>
-          <label>Risque
+          <label>Service
+            <select value={filtres.service} onChange={(e) => setFiltres({ ...filtres, service: e.target.value })}>
+              <option value="">Tous</option>
+              {["Cardiologie", "Endocrinologie", "Pneumologie", "Neurologie", "Médecine générale"].map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+          <label>Pathologie <input value={filtres.pathologie} onChange={(e) => setFiltres({ ...filtres, pathologie: e.target.value })} placeholder="ex. Asthme" /></label>
+          <label>Niveau de risque
             <select value={filtres.niveauRisque} onChange={(e) => setFiltres({ ...filtres, niveauRisque: e.target.value })}>
-              <option value="">tous</option><option>FAIBLE</option><option>MOYEN</option><option>ELEVE</option>
+              <option value="">Tous</option><option value="FAIBLE">Faible</option><option value="MOYEN">Moyen</option><option value="ELEVE">Élevé</option>
             </select>
           </label>
           <button onClick={chercher}>Filtrer</button>
         </div>
-        <Tableau lignes={patients} colonnes={[["id", "Id"], ["prenom", "Prenom"], ["nom", "Nom"], ["serviceHospitalier", "Service"], ["pathologie", "Pathologie"], ["niveauRisque", "Risque"]]}
-          actions={(p) => <button onClick={() => ouvrir(p.id)}>Dossier consolide</button>} />
+        <Tableau lignes={patients} vide="Aucun patient ne correspond."
+          colonnes={[["prenom", "Prénom"], ["nom", "Nom"], ["serviceHospitalier", "Service"], ["pathologie", "Pathologie"], ["niveauRisque", "Risque"]]}
+          actions={(p) => <button onClick={() => ouvrir(p.id)}>Voir le dossier</button>} />
       </Carte>
 
       {dossier && (
-        <Carte titre={`Dossier consolide : ${dossier.prenom} ${dossier.nom}`} protocole="1 seule requete GraphQL">
-          <p>{dossier.pathologie} - risque <Badge valeur={dossier.niveauRisque} /></p>
-          <h4>Dernieres constantes</h4>
-          <Tableau lignes={dossier.dernieresMesures} colonnes={[["timestamp", "Date"], ["frequenceCardiaque", "FC"], ["spo2", "SpO2"], ["tensionSystolique", "TA sys"], ["temperature", "Temp"], ["statutFiabilite", "Fiabilite"]]} />
-          <h4>Alertes recentes</h4>
-          <Tableau lignes={dossier.alertes} colonnes={[["timestamp", "Date"], ["niveau", "Niveau"], ["type", "Type"], ["message", "Message"]]} />
+        <Carte titre={`Dossier de ${dossier.prenom} ${dossier.nom}`} protocole="Une seule requête GraphQL">
+          <p className="sous-titre">{dossier.pathologie} · risque <Badge valeur={dossier.niveauRisque} /></p>
+          <div className="deux">
+            <div>
+              <h4>Dernières constantes</h4>
+              <Tableau lignes={dossier.dernieresMesures} vide="Aucune mesure reçue."
+                colonnes={[["timestamp", "Date"], ["frequenceCardiaque", "Pouls"], ["spo2", "SpO2 (%)"], ["tensionSystolique", "Tension"], ["temperature", "Temp. (°C)"]]} />
+            </div>
+            <div>
+              <h4>Alertes récentes</h4>
+              <Tableau lignes={dossier.alertes} vide="Aucune alerte."
+                colonnes={[["timestamp", "Date"], ["niveau", "Gravité"], ["message", "Détail"]]} />
+            </div>
+          </div>
           <h4>Traitement en cours</h4>
-          <Tableau lignes={dossier.traitements} colonnes={[["medicament", "Medicament"], ["posologie", "Posologie"]]} />
-          <details><summary>Requete GraphQL utilisee</summary><pre className="code">{REQ_DOSSIER}</pre></details>
+          <Tableau lignes={dossier.traitements} vide="Aucun traitement."
+            colonnes={[["medicament", "Médicament"], ["posologie", "Posologie"]]} />
+          <Technique>
+            <details><summary>Requête GraphQL utilisée</summary><pre className="code">{REQ_DOSSIER}</pre></details>
+          </Technique>
         </Carte>
       )}
     </div>

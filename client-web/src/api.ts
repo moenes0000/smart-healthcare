@@ -41,6 +41,19 @@ function entetes(extra: Record<string, string> = {}): Record<string, string> {
   return { ...extra, ...(session ? { Authorization: `Bearer ${session.token}` } : {}) };
 }
 
+/** Message lisible pour l'utilisateur (le détail technique reste entre parenthèses). */
+function messageErreur(statut: number, appel: string): string {
+  const textes: Record<number, string> = {
+    400: "les informations saisies sont incomplètes",
+    401: "votre session a expiré, reconnectez-vous",
+    403: "vous n'avez pas accès à cette fonction",
+    404: "élément introuvable",
+    409: "ce créneau vient d'être réservé",
+  };
+  const texte = textes[statut] ?? (statut >= 500 ? "le service est momentanément indisponible, réessayez dans quelques secondes" : "erreur inattendue");
+  return `${texte} (${appel}, code ${statut})`;
+}
+
 // ---------------------------------------------------------------- REST
 export async function rest<T = any>(chemin: string, methode = "GET", corps?: unknown): Promise<T> {
   const r = await fetch(`${GATEWAY}${chemin}`, {
@@ -48,7 +61,7 @@ export async function rest<T = any>(chemin: string, methode = "GET", corps?: unk
     headers: entetes(corps !== undefined ? { "Content-Type": "application/json" } : {}),
     body: corps !== undefined ? JSON.stringify(corps) : undefined,
   });
-  if (!r.ok) throw new Error(`${methode} ${chemin} -> HTTP ${r.status}`);
+  if (!r.ok) throw new Error(messageErreur(r.status, `${methode} ${chemin}`));
   const texte = await r.text();
   return texte ? JSON.parse(texte) : (null as T);
 }
@@ -60,7 +73,7 @@ export async function graphql<T = any>(query: string, variables: Record<string, 
     headers: entetes({ "Content-Type": "application/json" }),
     body: JSON.stringify({ query, variables }),
   });
-  if (!r.ok) throw new Error(`GraphQL -> HTTP ${r.status}`);
+  if (!r.ok) throw new Error(messageErreur(r.status, "GraphQL"));
   const json = await r.json();
   if (json.errors) throw new Error(json.errors.map((e: any) => e.message).join(", "));
   return json.data;

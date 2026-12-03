@@ -56,20 +56,20 @@ public class WorkflowAlerteService {
         wf.setStatut("EN_COURS");
         workflows.save(wf);
         Compteur c = new Compteur(wf.getId());
-        c.etape("Reception de l'alerte", "gRPC -> REST", "SUCCES", type + " / " + niveau + " : " + message);
+        c.etape("Réception de l'alerte", "gRPC -> REST", "SUCCES", libelle(type) + " : " + message);
 
         // ---- 2. SOAP : dossier + droits CNAM (lettre-cle V = visite a domicile)
         String couverture = "Inconnue";
         try {
             Map<String, String> droits = services.verifierDroitsCNAM(patientId, "V");
             couverture = "true".equals(droits.get("couvert"))
-                    ? "Couvert CNAM " + droits.get("tauxRemboursement") + "% (" + droits.get("codeVignetteCNAM") + ")"
-                    : "Non couvert : " + droits.get("message");
-            c.etape("Verification dossier & droits CNAM", "SOAP", "SUCCES",
+                    ? "Couvert CNAM à " + droits.get("tauxRemboursement") + " % (n° " + droits.get("codeVignetteCNAM") + ")"
+                    : "Non couvert (affiliation CNAM inactive)";
+            c.etape("Vérification du dossier et des droits CNAM", "SOAP", "SUCCES",
                     droits.get("nomComplet") + " - " + couverture);
         } catch (Exception e) {
-            c.etape("Verification dossier & droits CNAM", "SOAP", "ECHEC",
-                    "Service SOAP indisponible ou patient inconnu : " + court(e));
+            c.etape("Vérification du dossier et des droits CNAM", "SOAP", "ECHEC",
+                    "Dossier inaccessible (service indisponible ou patient inconnu) : " + court(e));
         }
 
         // ---- 3. REST : suivi post-hospitalisation ? (augmente la priorite)
@@ -77,43 +77,43 @@ public class WorkflowAlerteService {
         try {
             Map<String, Object> s = services.statutPostHospitalisation(patientId);
             if (Boolean.TRUE.equals(s.get("enSuivi"))) {
-                suivi = "Oui - " + s.get("motifHospitalisation") + " (sortie il y a " + s.get("joursDepuisSortie") + " j)";
+                suivi = "Oui : " + s.get("motifHospitalisation") + ", sortie il y a " + s.get("joursDepuisSortie") + " jours";
                 if (!"CRITIQUE".equals(niveau)) {
                     niveau = "CRITIQUE";
-                    suivi += " -> priorite relevee a CRITIQUE";
+                    suivi += " (priorité relevée à CRITIQUE)";
                 }
             }
-            c.etape("Verification suivi post-hospitalisation", "REST", "SUCCES", suivi);
+            c.etape("Vérification du suivi après hospitalisation", "REST", "SUCCES", suivi);
         } catch (Exception e) {
-            c.etape("Verification suivi post-hospitalisation", "REST", "ECHEC", court(e));
+            c.etape("Vérification du suivi après hospitalisation", "REST", "ECHEC", court(e));
         }
 
         // ---- 4. Decision de prise en charge
         List<String> actions = new ArrayList<>();
         String visite = null;
         if ("CRITIQUE".equals(niveau)) {
-            actions.add("Ambulance declenchee (SAMU 190 - simulation)");
-            c.etape("Declenchement ambulance", "interne", "SUCCES", "Demande d'ambulance envoyee (simulation)");
+            actions.add("Ambulance envoyée (SAMU 190, simulation)");
+            c.etape("Envoi d'une ambulance", "interne", "SUCCES", "Demande transmise au SAMU (simulation)");
         } else {
             try {
-                Map<String, Object> v = services.visiteUrgente(patientId, "Alerte " + type + " : " + message);
-                visite = "Visite #" + v.get("id") + " - " + v.get("infirmierNom") + " a " + v.get("dateHeure");
-                actions.add("Visite infirmiere urgente planifiee");
-                c.etape("Visite infirmiere urgente", "REST", "SUCCES", visite);
+                Map<String, Object> v = services.visiteUrgente(patientId, "Urgence : " + libelle(type));
+                visite = v.get("infirmierNom") + ", " + date(v.get("dateHeure"));
+                actions.add("Visite infirmière urgente");
+                c.etape("Visite infirmière urgente", "REST", "SUCCES", visite);
             } catch (Exception e) {
-                c.etape("Visite infirmiere urgente", "REST", "ECHEC", court(e));
+                c.etape("Visite infirmière urgente", "REST", "ECHEC", court(e));
             }
         }
 
         // ---- 5. REST : rendez-vous d'urgence
         String rdv = null;
         try {
-            Map<String, Object> r = services.rendezVousUrgence(patientId, "Urgence suite alerte " + type);
-            rdv = "RDV #" + r.get("id") + " avec " + r.get("medecin") + " le " + r.get("dateHeure");
-            actions.add("Consultation d'urgence reservee");
-            c.etape("Reservation consultation d'urgence", "REST", "SUCCES", rdv);
+            Map<String, Object> r = services.rendezVousUrgence(patientId, "Urgence : " + libelle(type));
+            rdv = r.get("medecin") + ", " + date(r.get("dateHeure"));
+            actions.add("Consultation d'urgence réservée");
+            c.etape("Réservation d'une consultation d'urgence", "REST", "SUCCES", rdv);
         } catch (Exception e) {
-            c.etape("Reservation consultation d'urgence", "REST", "ECHEC", court(e));
+            c.etape("Réservation d'une consultation d'urgence", "REST", "ECHEC", court(e));
         }
 
         // ---- 6. GraphQL : fiche d'intervention sur le dashboard du medecin
@@ -123,22 +123,22 @@ public class WorkflowAlerteService {
             input.put("typeAlerte", type);
             input.put("niveau", niveau);
             input.put("message", message);
-            input.put("actions", String.join(" | ", actions));
+            input.put("actions", String.join(" · ", actions));
             input.put("couverture", couverture);
             input.put("rendezVous", rdv);
             input.put("visite", visite);
             input.put("suiviPostHospitalisation", suivi);
             input.put("workflowId", wf.getId());
             Map<String, Object> fiche = services.creerIntervention(input);
-            c.etape("Publication fiche d'intervention", "GraphQL", "SUCCES", "Intervention #" + fiche.get("id"));
+            c.etape("Fiche d'intervention envoyée au médecin", "GraphQL", "SUCCES", "Fiche n° " + fiche.get("id"));
         } catch (Exception e) {
-            c.etape("Publication fiche d'intervention", "GraphQL", "ECHEC", court(e));
+            c.etape("Fiche d'intervention envoyée au médecin", "GraphQL", "ECHEC", court(e));
         }
 
         // ---- Fin
         wf.setNiveau(niveau);
         wf.setStatut(c.echecs == 0 ? "TERMINE" : "TERMINE_AVEC_ERREURS");
-        wf.setResume(String.join(" | ", actions) + " | Couverture : " + couverture);
+        wf.setResume(String.join(" · ", actions) + " · " + couverture);
         wf.setDateFin(LocalDateTime.now());
         workflows.save(wf);
         return details(wf.getId());
@@ -149,6 +149,35 @@ public class WorkflowAlerteService {
         r.put("workflow", workflows.findById(workflowId).orElse(null));
         r.put("etapes", etapes.findByWorkflowIdOrderByOrdreAsc(workflowId));
         return r;
+    }
+
+    /** Nom lisible d'un type d'alerte. */
+    private static String libelle(String type) {
+        return switch (type) {
+            case "TACHYCARDIE" -> "rythme cardiaque trop rapide";
+            case "BRADYCARDIE" -> "rythme cardiaque trop lent";
+            case "DETRESSE_RESPIRATOIRE" -> "détresse respiratoire";
+            case "HYPOTENSION" -> "tension trop basse";
+            case "HYPERTENSION" -> "tension trop élevée";
+            case "HYPERTHERMIE" -> "forte fièvre";
+            case "CHUTE" -> "chute détectée";
+            case "SCORE_NEWS2" -> "dégradation de l'état général";
+            case "TEST_MANUEL" -> "déclenchement manuel";
+            default -> type.toLowerCase().replace('_', ' ');
+        };
+    }
+
+    /** "2026-12-04T09:30:00" -> "04/12/2026 à 09:30" */
+    private static String date(Object iso) {
+        String s = String.valueOf(iso);
+        if (s.length() < 16) {
+            return s;
+        }
+        return s.substring(8, 10) + "/" + s.substring(5, 7) + "/" + s.substring(0, 4) + " à " + s.substring(11, 16);
+    }
+
+    private static String sansAccents(String texte) {
+        return java.text.Normalizer.normalize(texte, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }
 
     private static String court(Exception e) {
@@ -171,7 +200,8 @@ public class WorkflowAlerteService {
                 echecs++;
             }
             etapes.save(new EtapeWorkflow(workflowId, ++ordre, nom, protocole, statut, detail));
-            System.out.println("[" + workflowId + "] " + ordre + ". " + nom + " (" + protocole + ") : " + statut + " - " + detail);
+            // sans accents dans la console (affichage correct dans tous les terminaux Windows)
+            System.out.println(sansAccents("[" + workflowId + "] " + ordre + ". " + nom + " (" + protocole + ") : " + statut + " - " + detail));
         }
     }
 }

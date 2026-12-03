@@ -36,19 +36,19 @@ def evaluer(m):
     if m.get("chute"):
         problemes.append(("CHUTE", "Chute detectee", 1.0))
     if m["frequence_cardiaque"] >= 131:
-        problemes.append(("TACHYCARDIE", f"FC {m['frequence_cardiaque']:.0f} bpm", m["frequence_cardiaque"]))
+        problemes.append(("TACHYCARDIE", f"Pouls {m['frequence_cardiaque']:.0f}/min", m["frequence_cardiaque"]))
     if m["frequence_cardiaque"] <= 40:
-        problemes.append(("BRADYCARDIE", f"FC {m['frequence_cardiaque']:.0f} bpm", m["frequence_cardiaque"]))
+        problemes.append(("BRADYCARDIE", f"Pouls {m['frequence_cardiaque']:.0f}/min", m["frequence_cardiaque"]))
     if m["spo2"] <= 91:
-        problemes.append(("DETRESSE_RESPIRATOIRE", f"SpO2 {m['spo2']:.0f} %", m["spo2"]))
+        problemes.append(("DETRESSE_RESPIRATOIRE", f"Oxygene {m['spo2']:.0f} %", m["spo2"]))
     if m["tension_systolique"] <= 90:
-        problemes.append(("HYPOTENSION", f"TA {m['tension_systolique']:.0f} mmHg", m["tension_systolique"]))
+        problemes.append(("HYPOTENSION", f"Tension {m['tension_systolique']:.0f} mmHg", m["tension_systolique"]))
     if m["tension_systolique"] >= 180:
-        problemes.append(("HYPERTENSION", f"TA {m['tension_systolique']:.0f} mmHg", m["tension_systolique"]))
+        problemes.append(("HYPERTENSION", f"Tension {m['tension_systolique']:.0f} mmHg", m["tension_systolique"]))
     if m["temperature"] >= 39.5:
-        problemes.append(("HYPERTHERMIE", f"Temp {m['temperature']:.1f} C", m["temperature"]))
+        problemes.append(("HYPERTHERMIE", f"Temperature {m['temperature']:.1f} C", m["temperature"]))
     if m["frequence_respiratoire"] >= 25 or m["frequence_respiratoire"] <= 8:
-        problemes.append(("DETRESSE_RESPIRATOIRE", f"FR {m['frequence_respiratoire']:.0f}/min", m["frequence_respiratoire"]))
+        problemes.append(("DETRESSE_RESPIRATOIRE", f"Respiration {m['frequence_respiratoire']:.0f}/min", m["frequence_respiratoire"]))
 
     if m.get("chute") or score >= 7:
         niveau = "CRITIQUE"
@@ -62,8 +62,8 @@ def evaluer(m):
     if problemes:
         type_alerte = problemes[0][0]
         valeur = problemes[0][2]
-        message = ", ".join(p[1] for p in problemes) + f" (NEWS2 = {score})"
+        message = ", ".join(p[1] for p in problemes) + f" - score de gravite {score}"
     else:
         type_alerte, valeur = "SCORE_NEWS2", float(score)
-        message = f"Score NEWS2 = {score}"
+        message = f"Score de gravite {score}"
     return niveau, score, type_alerte, message, round(valeur, 1)

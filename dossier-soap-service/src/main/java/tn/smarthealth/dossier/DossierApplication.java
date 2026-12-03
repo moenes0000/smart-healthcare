@@ -28,15 +28,22 @@ public class DossierApplication {
                                @Value("${soap.url}") String url) {
         return args -> {
             if (dossiers.count() == 0) {
-                dossiers.save(new DossierPatient("P001", "Ben Salah", "Ahmed", LocalDate.of(1958, 3, 12),
-                        "CNAM-1958-0312-A", "Filiere publique", true, false, "A+",
-                        "Hypertension arterielle; Infarctus en 2021"));
-                dossiers.save(new DossierPatient("P002", "Trabelsi", "Fatma", LocalDate.of(1972, 7, 25),
-                        "CNAM-1972-0725-B", "Filiere privee", true, true, "O+",
-                        "Diabete type 2 (APCI); Insuffisance renale legere"));
-                dossiers.save(new DossierPatient("P003", "Jaziri", "Mohamed", LocalDate.of(1990, 11, 2),
-                        "CNAM-1990-1102-C", "Systeme de remboursement", false, false, "B-",
-                        "Asthme"));
+                dossiers.save(new DossierPatient("P001", "Gharsalli", "Mounir", LocalDate.of(1957, 4, 18),
+                        "57041823/06", "Filière publique", true, false, "A+",
+                        "Hypertension depuis 2009 ; infarctus du myocarde en 2021 ; "
+                                + "hospitalisé en novembre 2026 pour décompensation cardiaque"));
+                dossiers.save(new DossierPatient("P002", "Ben Amor", "Samia", LocalDate.of(1969, 9, 3),
+                        "69090344/12", "Filière privée", true, true, "O+",
+                        "Diabète de type 2 depuis 2012 (APCI) ; rétinopathie débutante"));
+                dossiers.save(new DossierPatient("P003", "Khelifi", "Yassine", LocalDate.of(1994, 1, 27),
+                        "94012761/03", "Système de remboursement", false, false, "B-",
+                        "Asthme depuis l'enfance ; allergie aux acariens"));
+                dossiers.save(new DossierPatient("P004", "Ouertani", "Habiba", LocalDate.of(1949, 12, 11),
+                        "49121105/09", "Filière publique", true, false, "AB+",
+                        "Hypertension artérielle ; hypercholestérolémie ; prothèse de hanche (2018)"));
+                dossiers.save(new DossierPatient("P005", "Dridi", "Anis", LocalDate.of(1981, 6, 22),
+                        "81062287/14", "Filière privée", true, true, "O-",
+                        "Épilepsie diagnostiquée en 2015 (APCI)"));
             }
             Endpoint.publish(url, new DossierMedicalWebService(dossiers, actes));
             System.out.println(">>> Service SOAP publie sur " + url + "  (WSDL : " + url + "?wsdl)");

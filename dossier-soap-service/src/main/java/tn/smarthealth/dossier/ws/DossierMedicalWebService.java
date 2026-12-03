@@ -54,8 +54,8 @@ public class DossierMedicalWebService {
         r.couvert = p.isAffiliationActive();
         r.tauxRemboursement = r.couvert ? taux(p, lc) : 0;
         r.message = r.couvert
-                ? "Droits ouverts - remboursement a " + r.tauxRemboursement + "%"
-                : "Affiliation inactive : prise en charge a regulariser";
+                ? "Droits ouverts : remboursement à " + r.tauxRemboursement + " %"
+                : "Affiliation inactive : prise en charge à régulariser";
         return r;
     }
 
