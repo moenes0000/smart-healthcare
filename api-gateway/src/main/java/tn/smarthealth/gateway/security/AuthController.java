@@ -21,6 +21,10 @@ public class AuthController {
     private record Utilisateur(String motDePasse, String role, String patientId) {
     }
 
+      public AuthController(JwtService jwt) {
+        this.jwt = jwt ;
+    }
+
     private static final Map<String, Utilisateur> UTILISATEURS = Map.of(
             "patient", new Utilisateur("patient123", "PATIENT", "P001"),
             "medecin", new Utilisateur("medecin123", "MEDECIN", ""),
@@ -29,9 +33,7 @@ public class AuthController {
 
     private final JwtService jwt;
 
-    public AuthController(JwtService jwt) {
-        this.jwt = jwt;
-    }
+  
 
     /** body = {"username":"medecin","password":"medecin123"} */
     @PostMapping("/auth/login")
