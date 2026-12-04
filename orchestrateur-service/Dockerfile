@@ -6,6 +6,7 @@ RUN mvn -q -B dependency:go-offline || true
 COPY src ./src
 RUN mvn -q -B package -DskipTests
 
+
 # Etape 2 : image d'execution legere
 FROM eclipse-temurin:17-jre
 WORKDIR /app

@@ -52,6 +52,6 @@ public class Intervention {
     public String getStatut() { return statut; }
     public void setStatut(String statut) { this.statut = statut; }
     public String getWorkflowId() { return workflowId; }
-    public void setWorkflowId(String workflowId) { this.workflowId = workflowId; }
     public LocalDateTime getDateCreation() { return dateCreation; }
+    public void setWorkflowId(String workflowId) { this.workflowId = workflowId; }
 }
